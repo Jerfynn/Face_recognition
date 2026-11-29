@@ -18,7 +18,7 @@ label_dict = {}   # e.g., {0: "jerfin", 1: "subin"}
 current_label = 0
 
 # Loop through each person folder in dataset/
-for person_name in os.listdir(dataset_path):
+for person_name in sorted(os.listdir(dataset_path)):
     person_folder = os.path.join(dataset_path, person_name)
     if not os.path.isdir(person_folder):
         continue
@@ -36,12 +36,11 @@ for person_name in os.listdir(dataset_path):
     current_label += 1
 
 # Train recognizer
-print("🧠 Training recognizer...")
+print(f"Training on {len(faces)} images of {len(label_dict)} people")
 recognizer.train(faces, np.array(labels))
-print("✅ Training complete.")
 
 # Save the model and label dictionary
-recognizer.save("trained_model.yml")
+recognizer.save("trainer.yml")
 np.save("labels.npy", label_dict)
 
-print("💾 Model and labels saved.")
+print("Wrote trainer.yml and labels.npy")

@@ -1,8 +1,12 @@
-import cv2
 import os
+import sys
 
-# Set person name and dataset folder
-person_name = "Nihi"  # Change this each time
+import cv2
+
+if len(sys.argv) != 2:
+    sys.exit("usage: python capture_faces.py <person_name>")
+
+person_name = sys.argv[1]
 dataset_dir = "dataset"
 
 # Create folder for person if not exists
@@ -16,7 +20,7 @@ face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_fronta
 cap = cv2.VideoCapture(0)
 
 count = 0
-print("📸 Capturing faces... Press 'q' to stop.")
+print(f"Capturing faces for {person_name}, press q to stop")
 
 while True:
     ret, frame = cap.read()
@@ -42,4 +46,4 @@ while True:
 
 cap.release()
 cv2.destroyAllWindows()
-print("✅ Face images saved successfully.")
+print(f"Saved {count} images to {person_path}")

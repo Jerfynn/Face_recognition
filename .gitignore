@@ -1,0 +1,5 @@
+dataset/
+trainer.yml
+trained_model.yml
+labels.npy
+__pycache__/

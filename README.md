@@ -1,100 +1,44 @@
-🔍 Face Recognition with Raspberry Pi & Arduino Servo Control
-📌 Overview
-This project performs real-time face recognition using a webcam and Python. When a known face is detected, the system triggers an Arduino-controlled servo motor to perform an action (e.g., wave or unlock).
+# Face recognition with voice greeting
 
-🛠️ Hardware Requirements
-Raspberry Pi 3/4 (or PC/laptop)
+Webcam face recognition on a Raspberry Pi or a laptop. It finds faces with a
+Haar cascade, identifies them with OpenCV's LBPH recognizer, and greets each
+person by name through text-to-speech.
 
-USB Webcam
+Three scripts, run in order:
 
-Arduino UNO/Nano
+| Script | What it does |
+|---|---|
+| `capture_faces.py` | Saves 70 cropped grayscale face images of one person to `dataset/<name>/` |
+| `train_faces.py` | Trains the LBPH model on everything in `dataset/` and writes `trainer.yml` and `labels.npy` |
+| `recognize_and_talk.py` | Runs the camera, labels faces on screen and says "Welcome <name>" once per new person |
 
-Servo Motor (e.g., MG996R)
+## Setup
 
-Jumper Wires & Breadboard
+```
+pip install opencv-contrib-python numpy pyttsx3
+```
 
-USB Cable (for Arduino to Pi communication)
+`opencv-contrib-python` is needed, not plain `opencv-python`, because
+`cv2.face` lives in the contrib modules. On a Pi, `pyttsx3` also needs
+`espeak` (`sudo apt install espeak`).
 
-💻 Software & Libraries
-Python 3.x
+## Usage
 
-face_recognition
+```
+python capture_faces.py jerfin
+python capture_faces.py subin
+python train_faces.py
+python recognize_and_talk.py
+```
 
-OpenCV
+Press `q` to close any of the camera windows.
 
-pyserial
+## Notes
 
-pyttsx3 (optional for voice output)
-
-Install using:
-
-bash
-Copy
-Edit
-pip install face_recognition opencv-python pyserial pyttsx3
-⚙️ Step-by-Step Procedure
-1️⃣ Face Dataset Collection
-Capture images of each person using OpenCV or a simple script.
-
-Store them in a folder named /dataset/<person_name>/.
-
-2️⃣ Train the Face Recognizer
-Encode all known faces using the face_recognition library.
-
-Save encodings and labels using pickle.
-
-python
-Copy
-Edit
-import face_recognition
-import pickle
-3️⃣ Real-time Face Recognition
-Load the trained encodings.
-
-Access the webcam.
-
-Detect and recognize faces frame-by-frame.
-
-If a known face is detected:
-
-Print/announce the name
-
-Send a command (e.g., via Serial) to the Arduino
-
-4️⃣ Arduino Servo Control
-Upload a simple Arduino sketch that listens for serial commands.
-
-On receiving a specific keyword (e.g., "jerfin"), rotate the servo.
-
-Example (Arduino code):
-
-cpp
-Copy
-Edit
-#include <Servo.h>
-Servo myServo;
-void setup() {
-  Serial.begin(9600);
-  myServo.attach(9);
-}
-void loop() {
-  if (Serial.available()) {
-    String name = Serial.readStringUntil('\n');
-    if (name == "jerfin") {
-      myServo.write(90);
-      delay(1000);
-      myServo.write(0);
-    }
-  }
-}
-5️⃣ Voice Feedback (Optional)
-Use pyttsx3 to add voice messages like:
-
-"Welcome, Jerfin!"
-
-🚀 Run the Project
-bash
-Copy
-Edit
-python recognize.py
-
+- A match is accepted when the LBPH distance is below 70. Lower is stricter.
+  Around 50 cuts down false matches in good lighting; raise it if known
+  people keep showing up as "Unknown".
+- Capture each person in the same lighting you will run recognition in.
+  LBPH copes badly with big lighting changes.
+- `dataset/`, `trainer.yml` and `labels.npy` are git-ignored because they
+  contain people's faces. Train your own.

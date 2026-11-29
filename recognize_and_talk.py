@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
 import pyttsx3
-import os
 
 # Load face recognizer and labels
 recognizer = cv2.face.LBPHFaceRecognizer_create()
@@ -9,12 +8,8 @@ recognizer.read("trainer.yml")
 
 face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
-# Define labels (you can customize this based on your folders)
-label_dict = {
-    0: "Jerfin",
-    1: "Nihi",
-    2: "Subin"
-}
+# Written by train_faces.py, maps label id -> folder name
+label_dict = np.load("labels.npy", allow_pickle=True).item()
 
 # Initialize voice engine
 engine = pyttsx3.init()
@@ -43,7 +38,7 @@ while True:
             name = label_dict.get(id_, "Unknown")
             cv2.putText(frame, name, (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
             if name != last_spoken:
-                print(f"🎤 Speaking: {name}")
+                print(f"Greeting {name}")
                 engine.say(f"Welcome {name}")
                 engine.runAndWait()
                 last_spoken = name
